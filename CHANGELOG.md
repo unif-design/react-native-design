@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.22.2](https://github.com/unif-design/react-native-design/compare/v1.22.1...v1.22.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* **toast:** 修复 Android 提示窗口与后台到期恢复 ([487cd83](https://github.com/unif-design/react-native-design/commit/487cd838a2773aae04dba38d157a5f8e2dc253a4))
+
 ## [1.22.1](https://github.com/unif-design/react-native-design/compare/v1.22.0...v1.22.1) (2026-12-08)
 
 
