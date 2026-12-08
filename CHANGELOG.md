@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.22.0](https://github.com/unif-design/react-native-design/compare/v1.21.1...v1.22.0) (2026-12-08)
+
+
+### Features
+
+* **toast:** 全局显示多条提示并避免热更新重复注册 ([#211](https://github.com/unif-design/react-native-design/issues/211)) ([3fcb73b](https://github.com/unif-design/react-native-design/commit/3fcb73b4563394b573f47a1cd032a8b128c53396))
+
 ## [1.21.1](https://github.com/unif-design/react-native-design/compare/v1.21.0...v1.21.1) (2026-11-23)
 
 
