@@ -281,7 +281,7 @@ const expectedStateIdsByComponent = {
     'toast-host.kinds',
     'toast-host.positions',
     'toast-host.duration',
-    'toast-host.latest-wins',
+    'toast-host.stacked',
   ],
   Input: [
     'input.controlled',
@@ -605,6 +605,7 @@ const expectedRootPeerDependencies = {
   '@unif/react-native-icons': '>=0.1.0',
   '@unif/react-native-logger': '^0.2.0 || ^0.3.0',
   'react': '>=19.2.3 <20.0.0',
+  'react-dom': '>=19.2.3 <20.0.0',
   'react-native': '>=0.86.0',
   'react-native-gesture-handler': '>=3.0.0 <4.0.0',
   'react-native-reanimated': '>=4.5.2 <4.8.0',

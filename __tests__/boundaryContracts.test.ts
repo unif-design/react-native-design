@@ -9,11 +9,7 @@ import { normalizeStepper } from '../src/components/ui/Stepper/normalizeStepper'
 import { isIconComponent } from '../src/components/ui/shared/isIconComponent';
 import { normalizeThumbnailDimensions } from '../src/components/ui/Thumbnail/normalize';
 import { sanitizeTextFieldWrapperProps } from '../src/components/ui/TextField/normalize';
-import {
-  toast,
-  completeToast,
-  registerToastHost,
-} from '../src/components/ui/Toast/toast';
+import { toast, toastStore } from '../src/components/ui/Toast/toast';
 import { resolveImageSource } from '../src/utils/imageSource';
 
 afterEach(async () => {
@@ -70,14 +66,10 @@ describe('boundary adapters', () => {
     3.9,
   ])('toast normalizes duration %s before delivery', (duration) => {
     jest.spyOn(console, 'warn').mockImplementation(() => {});
-    const durations: number[] = [];
-    const lease = registerToastHost((delivery) => {
-      durations.push(delivery.entry.duration);
-      completeToast(delivery.ownerToken, delivery.leaseId, delivery.entry.id);
-    });
     toast({ message: 'duration', duration: duration as number | undefined });
-    expect(durations).toEqual([duration === 3.9 ? 3 : 3000]);
-    lease?.release();
+    expect(toastStore.getSnapshot().at(-1)?.entry.duration).toBe(
+      duration === 3.9 ? 3 : 3000
+    );
   });
 
   test.each(['wrong', -1, Number.NaN, 1.5])(

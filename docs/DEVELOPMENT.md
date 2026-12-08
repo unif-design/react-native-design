@@ -4,12 +4,12 @@
 
 ## 技能与工程规范
 
-| 任务 | 技能 |
-|---|---|
-| 调整代码结构或实现已明确的改动 | `uni-code-change` |
-| 修改 RN 组件、Hook 或原生接线 | `uni-rn-dev` |
-| 维护库的公开入口、示例和分发产物 | `uni-rn-library` |
-| 编写工程文档或维护文档站 | `uni-documentation` |
+| 任务                             | 技能                |
+| -------------------------------- | ------------------- |
+| 调整代码结构或实现已明确的改动   | `uni-code-change`   |
+| 修改 RN 组件、Hook 或原生接线    | `uni-rn-dev`        |
+| 维护库的公开入口、示例和分发产物 | `uni-rn-library`    |
+| 编写工程文档或维护文档站         | `uni-documentation` |
 
 本库的交付来源、组织配置与检查入口见[交付配置与检查](#交付配置与检查)。
 
@@ -40,6 +40,8 @@
 命令与依赖版本以 [package.json](../package.json)、锁文件及实际安装为准，验证接线见 [.github/workflows](../.github/workflows/)。维护入口见 [AGENTS.md](../AGENTS.md)，按当前任务选择适用技能并核对本库配置。
 
 历史 spec、plan 和审查记录用于溯源，不作为当前使用文档或新需求入口。
+
+Toast 的 Fabric 声明位于 `src/native/UnifToastOverlayNativeComponent.ts`，只用于原生 codegen 和类型。运行时导入 `ToastOverlayView.ts`，该文件由 `yarn generate:toast` 从 RN codegen 输出生成，并在当前 JS 运行时只注册一次，避免 Fast Refresh 重复注册。`yarn prepare` 自动生成；契约测试检查生成结果，不能手改生成文件或把声明文件重新接入运行时。原生字段结构变更仍需重新构建应用。
 
 玻璃材质的当前接口和平台回退见 [GlassLayer 文档](../website/docs/components/glass-layer.mdx)与[主题契约](https://github.com/unif-design/unif-platform-architecture/blob/main/libraries/react-native-design/theme.md)。
 
@@ -110,11 +112,11 @@ harness 不继承本仓 `check:runtime-peers` 的 workspace 精确 allowlist；�
 
 在仓库根目录按阶段执行：
 
-| 命令 | 检查范围 |
-| --- | --- |
-| `node .github/scripts/check-delivery.cjs` | 离线检查受管文件、组织配置与 source 元数据。 |
-| `node .github/scripts/check-library.cjs pack` | 完成库构建后，检查当前 tarball 的导出、声明与文件清单。 |
-| `node .github/scripts/check-library.cjs release` | 发行前校验 README、许可和发布配置，不执行发布。 |
+| 命令                                               | 检查范围                                                  |
+| -------------------------------------------------- | --------------------------------------------------------- |
+| `node .github/scripts/check-delivery.cjs`          | 离线检查受管文件、组织配置与 source 元数据。              |
+| `node .github/scripts/check-library.cjs pack`      | 完成库构建后，检查当前 tarball 的导出、声明与文件清单。   |
+| `node .github/scripts/check-library.cjs release`   | 发行前校验 README、许可和发布配置，不执行发布。           |
 | `node .github/scripts/check-library.cjs published` | 联网核验 npm 当前版本的元数据、下载完整性与实际 tarball。 |
 
 CI 与发布步骤见本库 `.github/workflows/`，组织配置调整以项目文件及当前授权为准。本地检查、远端 CI、npm 发布、文档部署和设备验收分别报告。

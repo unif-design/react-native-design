@@ -74,7 +74,7 @@ const INPUT_ERROR_STATES = [
 export function RuntimeApiScreen(): React.JSX.Element {
   const [confirmResult, setConfirmResult] = useState('—');
   const [reentryResult, setReentryResult] = useState('—');
-  // ToastHost 可开关 —— 用来验证「Host 挂上前发布的消息会补投」以及「owner 重挂后重投递」
+  // ToastHost 可开关 —— 用来验证「Host 挂上前发布的消息会补投」以及「应用根显示层重挂不重置时间」
   const [toastHostOn, setToastHostOn] = useState(false);
   const [toastHostKey, setToastHostKey] = useState(0);
   const [controlledInput, setControlledInput] = useState('受控初值');
@@ -304,7 +304,7 @@ export function RuntimeApiScreen(): React.JSX.Element {
                   onPress={() => setToastHostOn((on) => !on)}
                 />
                 <Button
-                  label="④ 重挂 ToastHost(未播完的应重投递)"
+                  label="④ 重挂 ToastHost(继续剩余时间)"
                   variant="secondary"
                   onPress={() => setToastHostKey((key) => key + 1)}
                 />

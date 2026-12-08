@@ -6276,6 +6276,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/react-dom@npm:19.2.3":
+  version: 19.2.3
+  resolution: "@types/react-dom@npm:19.2.3"
+  peerDependencies:
+    "@types/react": ^19.2.0
+  checksum: 10c0/b486ebe0f4e2fb35e2e108df1d8fc0927ca5d6002d5771e8a739de11239fe62d0e207c50886185253c99eb9dedfeeb956ea7429e5ba17f6693c7acb4c02f8cd1
+  languageName: node
+  linkType: hard
+
 "@types/react-is@npm:^19.3.0":
   version: 19.3.0
   resolution: "@types/react-is@npm:19.3.0"
@@ -6784,6 +6793,7 @@ __metadata:
     "@react-native/metro-config": "npm:0.88.0"
     "@release-it/conventional-changelog": "npm:^11.0.0"
     "@types/react": "npm:^19.2.0"
+    "@types/react-dom": "npm:19.2.3"
     "@types/react-is": "npm:^19.3.0"
     "@unif/react-native-icons": "npm:0.4.1"
     "@unif/react-native-logger": "npm:^0.3.0"
@@ -6797,6 +6807,7 @@ __metadata:
     lefthook: "npm:^2.1.4"
     prettier: "npm:^3.8.1"
     react: "npm:19.3.0"
+    react-dom: "npm:19.3.0"
     react-is: "npm:^19.2.8"
     react-native: "npm:0.88.0"
     react-native-builder-bob: "npm:^0.41.0"
@@ -6816,6 +6827,7 @@ __metadata:
     "@unif/react-native-icons": ">=0.1.0"
     "@unif/react-native-logger": ^0.2.0 || ^0.3.0
     react: ">=19.2.3 <20.0.0"
+    react-dom: ">=19.2.3 <20.0.0"
     react-native: ">=0.86.0"
     react-native-gesture-handler: ">=3.0.0 <4.0.0"
     react-native-reanimated: ">=4.5.2 <4.8.0"
@@ -6823,6 +6835,9 @@ __metadata:
     react-native-safe-area-context: ">=5"
     react-native-svg: ">=15"
     react-native-worklets: ">=0.11.0 <0.14.0"
+  peerDependenciesMeta:
+    react-dom:
+      optional: true
   languageName: unknown
   linkType: soft
 

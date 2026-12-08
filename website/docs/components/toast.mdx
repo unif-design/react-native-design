@@ -15,7 +15,7 @@ import { Button, toast, ToastHost } from '@unif/react-native-design';
 
 ## 代码演示 {#实时预览}
 
-下方在 Web 平台解析到 `ToastHost.web.tsx`：使用纯 React state、CSS transition 与 timer 驱动 fade + slide；native 才解析到 `ToastHost.tsx` 并使用 Reanimated 4。两端共享同一个 Toast Store 与 delivery identity 契约。每个 Button 都带真实的 `onPress`，点击即可触发对应提示。
+三端共用全局 ToastHost 与有序提示状态；原生使用应用级覆盖窗口和 Reanimated，Web 使用页面级 portal 和 CSS 过渡。每次调用追加一条提示，按触发顺序排列。
 
 <LiveDemo>
   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -45,7 +45,7 @@ import { Button, toast, ToastHost } from '@unif/react-native-design';
 
 ## 视觉规范
 
-来源：`src/components/ui/Toast/styles.ts`、`ToastHost.tsx`、`ToastHost.web.tsx`、`toast.ts`。
+来源：`src/components/ui/Toast/styles.ts`、`ToastHost.tsx`、`ToastRow.web.tsx`、`toast.ts`。
 
 | 元素   | 规则                                                                                               |
 | ------ | -------------------------------------------------------------------------------------------------- |
@@ -118,30 +118,21 @@ toast({ message: '正在同步…', duration: 5000 });
 | -------- | --------- | ------ | ------------------------------------------ |
 | `testID` | `string?` | —      | 容器 testID；文本节点派生 `${testID}-text` |
 
-> 全局挂一个 `<ToastHost />` 即可；同一时间只显示一条，新调用替换旧的。要在 `Modal` 里显示 toast 时，可在 Modal 内再挂一个——它会接管，关闭后自动归还（见下方[投递语义](#投递语义)）。
+> 应用根只挂一个 `<ToastHost />`，置于主题和安全区 Provider 内。各个页面、抽屉和 Modal 都直接调用 `toast(...)`，不再挂 ToastHost。原生消费者新增或升级本库后需要重新构建应用。 初始化后，Fast Refresh 复用当前运行时的原生组件注册。
 
-## 投递语义 {#投递语义}
+## 投递语义
 
-`toast()` 由一个纯状态机驱动(`src/components/ui/Toast/store.ts`),模型是 **pending / delivery 双态**:
+| 场景                     | 行为                                                                               |
+| ------------------------ | ---------------------------------------------------------------------------------- |
+| 连续或同时调用           | 每次调用追加一条；同一位置按触发顺序从上到下显示，不覆盖、不去重、不等待前一条结束 |
+| 不同时长                 | 各条从首次呈现开始独立计时，到期后退场，其他条目保持相对顺序                       |
+| 关闭调用页面或业务 Modal | 提示继续在全局层显示，计时和画面不重新创建                                         |
+| 尚未挂载应用根显示层     | 保留尚未显示的提示，挂载后按顺序呈现                                               |
+| 应用根显示层暂时卸载     | 已显示的继续计时；重挂不重播、不延长，已到期的不复活                               |
 
-| 场景                        | 行为                                                                                                    |
-| --------------------------- | ------------------------------------------------------------------------------------------------------- |
-| 未挂 `<ToastHost />` 时调用 | 消息**保留**为 pending(不是丢弃、不告警);Host 挂上后立即补投                                            |
-| 未挂 Host 时连续调用多次    | **latest-wins** —— 只保留最新一条,不排队补投历史消息                                                    |
-| 已挂 Host 时连续调用        | 立即投递,后者替换前者;旧的那条的定时器 / 动画不再影响 UI                                                |
-| 挂了多个 `<ToastHost />`    | **栈式接管**:最后挂载的收投递,前任入栈挂起并立刻收起自己那条 toast;接管者卸载后自动归还(乱序卸载也安全) |
-| 窗口打开或关闭时仍有提示    | 当前窗口接续同一条提示的剩余时长。入场动画和读屏播报只在首次显示时执行。                                |
-| 暂时没有窗口承载提示        | 已经显示过的提示继续计时，到期后不会再出现。尚未显示的最新提示等窗口就绪后显示。                        |
-| Host 渲染 / 订阅回调抛错    | 作废该 Host,消息退回 pending 等待新 Host                                                                |
+原生显示层不接收触摸、键盘焦点或返回键。iOS 使用当前 Scene 的独立窗口；Android 使用应用窗口，并通过 RN Modal 的原生 show 事件维护显示层级，不依赖业务组件提供窗口标识。Web 使用 document.body 下的固定 portal。该能力只管理本应用提示，不需要跨应用悬浮窗权限。
 
-:::tip 在自己的 `Modal` 里挂第二个 —— 这是受支持的用法
-RN `Modal` 有独立的原生窗口。在需要显示提示的 Modal 内挂载 `<ToastHost />`，让全局 Toast 显示在最上层。比如「商品目录已更新」持续 3 秒，显示 2 秒后关闭 Modal，主页面只接着显示剩余的 1 秒。此时如果发布另一条提示，新提示立即替换旧提示，并获得自己的完整显示时长。
-
-**接管以挂载顺序为准,不看层级。** 谁最后挂载谁就是 owner —— 如果根子树被 re-key(切主题 / 切语言 / ErrorBoundary 重置)导致根 `<ToastHost />` 重新挂载,它会从 Modal 内那个手里**夺回** owner,直到 Modal 关闭为止 toast 又看不见了。别在 Modal 开着的时候 re-key 根。
-
-:::
-
-### 竞态守卫
+## 竞态守卫
 
 每次投递带 **owner token + leaseId + entry id** 三重身份。Host 的每个定时器、RAF 和动画完成回调在改 UI 或上报完成前都要通过这三项 CAS —— 否则经典竞态会发生:A 的 3 秒定时器在 B 已经显示之后才触发,把 B 提前抹掉。
 
@@ -151,7 +142,7 @@ RN `Modal` 有独立的原生窗口。在需要显示提示的 Modal 内挂载 `
 
 ## 无障碍（a11y）
 
-来源：`src/components/ui/Toast/ToastHost.tsx`、`ToastHost.web.tsx`、`toast.ts`、`types.ts`。
+来源：`src/components/ui/Toast/ToastHost.tsx`、`ToastRow.web.tsx`、`toast.ts`、`types.ts`。
 
 - 默认 `accessibilityRole`：**无**。Toast 由 `<ToastHost>` 渲染为 `<View>` + `<Text>`（native 与 web 两份实现一致），源码**未**设置 `accessibilityRole`。
 - 朗读 / live region：`<ToastHost>` 在每条 toast 出现时调用 `AccessibilityInfo.announceForAccessibility(message)`（native 与 web 两端一致，web 经 RN-Web 注入 aria-live region），**screen reader 会主动播报 message 文本**。host 容器仍 `pointerEvents="none"`（不抢焦点）。需要用户*停留确认*的关键操作（而非一次性通知）仍应改用会获得焦点的模态对话框。
@@ -161,7 +152,7 @@ RN `Modal` 有独立的原生窗口。在需要显示提示的 Modal 内挂载 `
 > 现状如实记录：Toast 出现时主动播报 message（SR 可感知），但仍是非阻塞提示（不抢焦点、自动消失）；需要用户停留确认的关键操作请用模态对话框。
 
 - ❌ 不要在 Toast 里放按钮——需要交互的反馈用内联 Confirmation 或模态对话框
-- ❌ 不要堆叠多个 Toast——同一时间最多 1 条，新的把旧的替换
+- 多条提示会按顺序排列；业务不要为同一次结果重复调用。
 - ❌ 不要超过 50 字——超过就用模态对话框承载
-- ❌ 不要为「提高可用性」乱挂多个 `<ToastHost />` —— 只有最后挂载的那个在收投递;多挂只在 `Modal` 内有意义（见上方 tip）
+- 应用根只挂一次 `<ToastHost />`，Modal 内不再挂载。
 - ❌ 不要依赖 `ToastEntry.id` 的具体取值 —— 它是内部竞态守卫,不是稳定公共契约
