@@ -22,10 +22,7 @@ export type ToastInput =
       position?: ToastPosition;
     };
 
-/**
- * 归一化后的一条 toast。`id` 是**内部身份**,与 `ToastDelivery` 的 ownerToken /
- * leaseId 一起构成竞态守卫,不保证跨版本稳定 —— 业务不要依赖它的具体取值。
- */
+/** 一条独立提示；id 仅用于内部定位到期条目。 */
 export type ToastEntry = {
   /** 内部自增 id —— 竞态守卫的一环,Host 只处理「仍是当前投递」的回调 */
   id: number;
@@ -38,9 +35,6 @@ export type ToastEntry = {
   /** 显示位置 */
   position: ToastPosition;
 };
-
-// delivery / lease / subscriber 类型都在 `store.ts` —— 它们是 Host 与 Store 之间的
-// 内部协议,不进公共 barrel。
 
 export type ToastHostProps = {
   /** E2E / 测试定位（业务读 toast 文本时用） */

@@ -164,7 +164,7 @@ export const componentCatalog = [
   {
     id: 'ToastHost',
     scene: 'feedback',
-    states: ['类型', '位置', '持续时间', 'latest wins'],
+    states: ['类型', '位置', '持续时间', '多条顺序显示'],
   },
   {
     id: 'Input',

@@ -37,6 +37,9 @@ on:
       # release-it 看 conventional commits 决定要不要发 + bump,这层 paths 只是省 CI、不是行为兜底。
       - 'src/**'
       - 'scripts/**'
+      - 'ios/**'
+      - 'android/**'
+      - '*.podspec'
   workflow_dispatch:
     inputs:
       increment:

@@ -623,7 +623,9 @@ test.each(toastCases)(
       screen.getByRole('button', { name: `展示${kind}${position}提示` })
     );
 
-    expect(screen.getByText(`${kind}提示 · ${position}`)).toBeOnTheScreen();
+    expect(
+      screen.getAllByText(`${kind}提示 · ${position}`).length
+    ).toBeGreaterThan(0);
     expect(
       screen.getByText(
         `最新结果：Toast · 请求展示 · 已请求展示：${kind}、${position}`
@@ -640,12 +642,12 @@ test.each(toastCases)(
       if (otherKind !== kind) expect(spy).not.toHaveBeenCalled();
     }
     act(() => {
-      jest.advanceTimersByTime(10_000);
+      jest.advanceTimersByTime(11_000);
     });
   }
 );
 
-test('Toast 连续调用遵守 latest-wins，页面不把 void API 伪称为 settled', () => {
+test('Toast 连续调用依次并存，页面不把 void API 伪称为 settled', () => {
   jest.useFakeTimers();
   render(<App />);
   enterFeedback();
@@ -653,14 +655,14 @@ test('Toast 连续调用遵守 latest-wins，页面不把 void API 伪称为 set
   fireEvent.press(screen.getByRole('button', { name: '展示信息顶部提示' }));
   fireEvent.press(screen.getByRole('button', { name: '展示错误底部提示' }));
 
-  expect(screen.getByText('错误提示 · 底部')).toBeOnTheScreen();
-  expect(screen.queryByText('信息提示 · 顶部')).not.toBeOnTheScreen();
+  expect(screen.getAllByText('错误提示 · 底部').length).toBeGreaterThan(0);
+  expect(screen.getAllByText('信息提示 · 顶部').length).toBeGreaterThan(0);
   expect(
     screen.getByText('最新结果：Toast · 请求展示 · 已请求展示：错误、底部')
   ).toBeOnTheScreen();
   expect(screen.queryByText(/Toast.*已完成/)).not.toBeOnTheScreen();
   act(() => {
-    jest.advanceTimersByTime(10_000);
+    jest.advanceTimersByTime(11_000);
   });
 });
 
@@ -749,7 +751,9 @@ test('ConfirmHost 与 ToastHost 的全部公开状态都由真实命令结果证
     fireEvent.press(
       screen.getByRole('button', { name: `展示${kind}${position}提示` })
     );
-    expect(screen.getByText(`${kind}提示 · ${position}`)).toBeOnTheScreen();
+    expect(
+      screen.getAllByText(`${kind}提示 · ${position}`).length
+    ).toBeGreaterThan(0);
     if (kind === '错误') assertToastErrorProof();
     expect(toastSpies[kind]).toHaveBeenLastCalledWith({
       message: `${kind}提示 · ${position}`,
@@ -793,10 +797,10 @@ test('ConfirmHost 与 ToastHost 的全部公开状态都由真实命令结果证
 
   fireEvent.press(screen.getByRole('button', { name: '展示信息顶部提示' }));
   fireEvent.press(screen.getByRole('button', { name: '展示错误底部提示' }));
-  expect(screen.getByText('错误提示 · 底部')).toBeOnTheScreen();
-  expect(screen.queryByText('信息提示 · 顶部')).not.toBeOnTheScreen();
-  toastCoverage.prove('toast-host.latest-wins', () => {
-    expect(screen.queryByText('信息提示 · 顶部')).not.toBeOnTheScreen();
+  expect(screen.getAllByText('错误提示 · 底部').length).toBeGreaterThan(0);
+  expect(screen.getAllByText('信息提示 · 顶部').length).toBeGreaterThan(0);
+  toastCoverage.prove('toast-host.stacked', () => {
+    expect(screen.getAllByText('信息提示 · 顶部').length).toBeGreaterThan(0);
   });
 
   toastCoverage.expectComplete();
@@ -877,7 +881,7 @@ test('ConfirmHost 与 ToastHost 的全部公开状态都由真实命令结果证
   runtimeCoverage.expectComplete();
 
   act(() => {
-    jest.advanceTimersByTime(10_000);
+    jest.advanceTimersByTime(11_000);
   });
 });
 

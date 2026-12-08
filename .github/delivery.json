@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "standard": "github-delivery/react-native",
-  "sourceDigest": "b341d384ef57bd67a0b585f2380c5368d42cbce5fb9dc4190072617eda8d8c56",
+  "sourceDigest": "12992cab1cc8924d5ec940bfaef5e273f1f31ae5c71730b0316e7e06aa0a4726",
   "repository": "unif-design/react-native-design",
   "organization": true,
   "prAgent": true,
@@ -16,8 +16,8 @@
   "packageName": "@unif/react-native-design",
   "features": {
     "website": true,
-    "native": false,
-    "podspec": false
+    "native": true,
+    "podspec": true
   },
   "projectFiles": [
     ".github/workflows/ci.yml",
@@ -39,7 +39,7 @@
     ".github/workflows/pr-agent-reusable.yml": "fe24d1aa7fcee97b0a8f3acfebb19200dc93d09f87eab283bdf012ee98223e7f",
     ".github/workflows/pr-agent.yml": "94ea070d157ce19c5723ba9de809da71fe60a60600f008c8cc4be327f9958b1e",
     ".github/workflows/pr-title.yml": "947c3f2569002046c9b1fc7f09dfb4ad50137a5d3a1696f83e5f7a331d6ad648",
-    ".github/workflows/release.yml": "759959972f1ea2958f3facea4315f3f035b48e97f522b65cb669d937b52b5b29",
+    ".github/workflows/release.yml": "97bae1bfcebbb4183f95d7694be5123042ab1b13e82298058a196569682b8bc5",
     "lefthook.yml": "d27da4a994d2b58ec02040902e99503b1da17dae6e41b4a891a861d97dbfe28f",
     "website/scripts/build-llms-core.test.js": "c9306feb718175a75c798fbd56fd310b819312e4d9e016b86fdf8c48d5b8b2f5",
     "website/scripts/build-llms-site.test.js": "0e67c500e607b673347b8d72893956382ad155e0a2253e3ee24c4594c4b992ad",

@@ -3144,10 +3144,10 @@ export const showcaseStateContract = [
     },
   },
   {
-    id: 'toast-host.latest-wins',
+    id: 'toast-host.stacked',
     component: 'ToastHost',
     scene: 'feedback',
-    label: 'latest wins',
+    label: '多条顺序显示',
     witness: {
       kind: 'runtime-api',
       calls: ['toast.info', 'toast.error'],
