@@ -27,20 +27,29 @@ export const makeStyles = (c: ColorTokens) =>
       alignItems: 'center',
       gap: space[3],
     },
+    sideContent: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      flexShrink: 0,
+      gap: space[3],
+    },
     sideRight: {
       justifyContent: 'flex-end',
     },
     center: {
       flex: 1,
+      minWidth: 0,
       alignItems: 'center',
       justifyContent: 'center',
     },
     title: {
+      maxWidth: '100%',
       fontSize: t.h2,
       fontWeight: fw.semi,
       letterSpacing: tracking.compact,
     },
     subtitle: {
+      maxWidth: '100%',
       fontSize: t.micro,
       marginTop: r(2),
     },
