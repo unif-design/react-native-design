@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.22.1](https://github.com/unif-design/react-native-design/compare/v1.22.0...v1.22.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **navbar:** 修复左右按钮宽度不同时标题偏移 ([#212](https://github.com/unif-design/react-native-design/issues/212)) ([afe1428](https://github.com/unif-design/react-native-design/commit/afe142832c054c1251e13df2e0cf9b6d3e505ccb))
+
 # [1.22.0](https://github.com/unif-design/react-native-design/compare/v1.21.1...v1.22.0) (2026-12-08)
 
 
