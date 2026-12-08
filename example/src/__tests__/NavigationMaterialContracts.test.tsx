@@ -1,6 +1,12 @@
 import { ArrowLeftOutlined, CameraOutlined } from '@unif/react-native-icons';
 import React from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, Text } from 'react-native';
+import {
+  AccessibilityInfo,
+  Platform,
+  StyleSheet,
+  Text,
+  View as NativeView,
+} from 'react-native';
 import type { ReactTestInstance } from 'react-test-renderer';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import * as LiquidGlass from '@callstack/liquid-glass';
@@ -130,6 +136,64 @@ test.each(['light', 'dark'] as const)(
     expect(onPress).toHaveBeenCalledTimes(1);
   }
 );
+
+test('NavBar 左右动作宽度不同时仍对齐整条导航栏中心，变化后重新平衡', () => {
+  const leftPress = jest.fn();
+  const rightPress = jest.fn();
+  const page = render(
+    <ThemeProvider fontScale={1.3}>
+      <NavBar
+        title="很长的蓝牙设备标题也不能挤占两侧按钮"
+        left={
+          <Text accessibilityRole="button" onPress={leftPress}>
+            设置
+          </Text>
+        }
+        right={
+          <Text accessibilityRole="button" onPress={rightPress}>
+            展开和关闭
+          </Text>
+        }
+      />
+    </ThemeProvider>
+  );
+  const measurements = page
+    .UNSAFE_getAllByType(NativeView)
+    .filter((node) => typeof node.props.onLayout === 'function');
+  expect(measurements).toHaveLength(2);
+  const [leftContent, rightContent] = measurements;
+  if (!leftContent || !rightContent) throw new Error('missing action layout');
+  const measure = (content: ReactTestInstance, width: number) => {
+    fireEvent(content, 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width, height: 44 } },
+    });
+  };
+  const frameWidth = (content: ReactTestInstance) => {
+    let node = content.parent;
+    while (node) {
+      const width = StyleSheet.flatten(node.props.style)?.width;
+      if (typeof width === 'number') return width;
+      node = node.parent;
+    }
+    throw new Error('missing action frame');
+  };
+  measure(leftContent, 44);
+  measure(rightContent, 96);
+  expect(frameWidth(leftContent)).toBe(96);
+  expect(frameWidth(rightContent)).toBe(96);
+  measure(rightContent, 44);
+  expect(frameWidth(leftContent)).toBe(44);
+  expect(frameWidth(rightContent)).toBe(44);
+  measure(leftContent, 120);
+  expect(frameWidth(leftContent)).toBe(120);
+  expect(frameWidth(rightContent)).toBe(120);
+  measure(leftContent, 120);
+  expect(page.getByRole('header')).toHaveProp('numberOfLines', 1);
+  fireEvent.press(page.getByRole('button', { name: '设置' }));
+  fireEvent.press(page.getByRole('button', { name: '展开和关闭' }));
+  expect(leftPress).toHaveBeenCalledTimes(1);
+  expect(rightPress).toHaveBeenCalledTimes(1);
+});
 
 test('NavBar 自定义内容保留输入、取消、ref和状态，材质切换不重挂载', () => {
   const input = React.createRef<React.ComponentRef<typeof Search>>();

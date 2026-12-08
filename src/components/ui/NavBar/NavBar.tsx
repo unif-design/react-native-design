@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
-import { useColors, useThemedStyles } from '../../../theme';
+import { fixed, useColors, useThemedStyles } from '../../../theme';
 import { createLogger } from '../../../utils/logger';
 import { IconButton } from '../IconButton';
 import { GlassLayer } from '../GlassLayer';
@@ -52,6 +52,10 @@ export function NavBar({
 }: NavBarProps) {
   const c = useColors();
   const styles = useThemedStyles(makeStyles);
+  const [leftWidth, setLeftWidth] = useState(0);
+  const [rightWidth, setRightWidth] = useState(0);
+  // 只测量内部动作内容，左右按较宽一侧留白，避免留白反过来影响测量。
+  const sideWidth = Math.max(fixed.hitTarget, leftWidth, rightWidth);
   const isBrand = variant === 'brand';
   const isTransparent = variant === 'transparent';
   const leftSlot = classifyNavBarSlot(left);
@@ -88,7 +92,16 @@ export function NavBar({
         resolveSlot(contentSlot, tint)
       ) : (
         <>
-          <View style={styles.side}>{resolveSlot(leftSlot, tint)}</View>
+          <View style={[styles.side, { width: sideWidth }]}>
+            <View
+              style={styles.sideContent}
+              onLayout={({ nativeEvent }) =>
+                setLeftWidth(nativeEvent.layout.width)
+              }
+            >
+              {resolveSlot(leftSlot, tint)}
+            </View>
+          </View>
           <View style={styles.center}>
             <Text
               style={[styles.title, { color: tint }]}
@@ -106,8 +119,15 @@ export function NavBar({
               </Text>
             ) : null}
           </View>
-          <View style={[styles.side, styles.sideRight]}>
-            {resolveSlot(rightSlot, tint)}
+          <View style={[styles.side, styles.sideRight, { width: sideWidth }]}>
+            <View
+              style={styles.sideContent}
+              onLayout={({ nativeEvent }) =>
+                setRightWidth(nativeEvent.layout.width)
+              }
+            >
+              {resolveSlot(rightSlot, tint)}
+            </View>
           </View>
         </>
       )}
