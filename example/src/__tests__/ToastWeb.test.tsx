@@ -55,9 +55,10 @@ test.each([false, true])('Web 内容遵循独立状态和减少动效=%s', (redu
     position: 'top' as const,
     kind: 'success' as const,
   };
+  const expiresAt = 1000;
   const page = render(
     <ThemeProvider>
-      <ToastRow item={{ entry, phase: 'visible' }} />
+      <ToastRow item={{ entry, expiresAt, phase: 'visible' }} />
     </ThemeProvider>
   );
   expect(page.getByText('网页提示')).toBeTruthy();
@@ -71,7 +72,11 @@ test.each([false, true])('Web 内容遵循独立状态和减少动效=%s', (redu
   page.rerender(
     <ThemeProvider>
       <ToastRow
-        item={{ entry: { ...entry, kind: 'info' }, phase: 'exiting' }}
+        item={{
+          entry: { ...entry, kind: 'info' },
+          expiresAt,
+          phase: 'exiting',
+        }}
       />
     </ThemeProvider>
   );

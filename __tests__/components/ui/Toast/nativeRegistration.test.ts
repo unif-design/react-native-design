@@ -26,7 +26,7 @@ test('热更新重新执行生成的模块时，复用同一原生注册', () =>
   const config = (get.mock.calls[0] as unknown as [string, () => unknown])[1]();
   expect(config).toEqual({
     uiViewClassName: 'UnifToastOverlay',
-    validAttributes: { active: true },
+    validAttributes: { active: true, earliestExpiry: true },
   });
 });
 
@@ -42,6 +42,9 @@ test('正式原生声明与热更新安全入口指向同一原生组件', () =>
     require('../../../../src/native/UnifToastOverlayNativeComponent').default;
   const registered = require('../../../../src/native/ToastOverlayView').default;
   expect(registered.uiViewClassName).toBe(formal.displayName);
-  expect(registered.validAttributes).toEqual({ active: true });
+  expect(registered.validAttributes).toEqual({
+    active: true,
+    earliestExpiry: true,
+  });
   expect(get).toHaveBeenCalledTimes(1);
 });

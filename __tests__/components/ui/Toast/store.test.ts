@@ -77,3 +77,31 @@ test('中间提示先结束，其余顺序不变；相同文字仍是独立提�
   expect(store.getSnapshot().map((item) => item.entry.id)).toEqual([1, 3]);
   jest.runAllTimers();
 });
+
+test('恢复时移除到期提示，保留未到期和未呈现条目', () => {
+  const store = createToastStore();
+  store.publish(entry(1, 3000));
+  store.publish(entry(2, 8000));
+  store.present();
+  store.publish(entry(3, 10000));
+
+  // Android 退到后台时 JS 定时器可能未执行，但真实时间已走过短提示的期限。
+  jest.setSystemTime(Date.now() + 5000);
+  store.discardExpired();
+  expect(
+    store.getSnapshot().map((item) => [item.entry.id, item.phase])
+  ).toEqual([
+    [2, 'visible'],
+    [3, 'pending'],
+  ]);
+
+  const current = store.getSnapshot();
+  store.discardExpired();
+  expect(store.getSnapshot()).toBe(current);
+  expect(store.present()).toEqual([entry(3, 10000)]);
+
+  // 恢复后迟到的短提示计时回调不会更新队列或重新显示条目。
+  const resumed = store.getSnapshot();
+  jest.advanceTimersByTime(3000);
+  expect(store.getSnapshot()).toBe(resumed);
+});

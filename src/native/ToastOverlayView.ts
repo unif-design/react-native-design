@@ -9,6 +9,7 @@ export const __INTERNAL_VIEW_CONFIG = {
   uiViewClassName: 'UnifToastOverlay',
   validAttributes: {
     active: true,
+    earliestExpiry: true,
   },
 };
 const key = Symbol.for('@unif/react-native-design/ToastOverlay');

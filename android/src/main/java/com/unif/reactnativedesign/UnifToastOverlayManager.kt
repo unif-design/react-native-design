@@ -14,5 +14,11 @@ class UnifToastOverlayManager : ViewGroupManager<UnifToastOverlayView>(), UnifTo
   override fun createViewInstance(context: ThemedReactContext) = UnifToastOverlayView(context)
   @ReactProp(name = "active")
   override fun setActive(view: UnifToastOverlayView, value: Boolean) { view.setActive(value) }
+  @ReactProp(name = "earliestExpiry")
+  override fun setEarliestExpiry(view: UnifToastOverlayView, value: Double) { view.earliestExpiry = value }
+  override fun onAfterUpdateTransaction(view: UnifToastOverlayView) {
+    super.onAfterUpdateTransaction(view)
+    view.updateWindow()
+  }
   override fun onDropViewInstance(view: UnifToastOverlayView) { view.dispose(); super.onDropViewInstance(view) }
 }
