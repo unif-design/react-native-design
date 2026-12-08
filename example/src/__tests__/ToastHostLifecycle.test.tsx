@@ -1,7 +1,12 @@
 import * as LiquidGlass from '@callstack/liquid-glass';
 import React from 'react';
 import { act, cleanup, render } from '@testing-library/react-native';
-import { AccessibilityInfo, StyleSheet } from 'react-native';
+import {
+  AccessibilityInfo,
+  AppState,
+  Platform,
+  StyleSheet,
+} from 'react-native';
 import { ThemeProvider, toast, motion, space } from '@unif/react-native-design';
 import { ToastHost } from '../../../src/components/ui/Toast/ToastHost';
 
@@ -192,4 +197,30 @@ test('字符串公开调用保留默认位置和三秒时长', () => {
   expect(page.getByText('默认提示')).toBeTruthy();
   act(() => jest.advanceTimersByTime(1 + motion.base));
   expect(page.queryByText('默认提示')).toBeNull();
+});
+
+test('Android 回前台时只保留仍有效的提示', () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const subscription = jest.spyOn(AppState, 'addEventListener');
+  const page = render(
+    <ThemeProvider>
+      <ToastHost />
+    </ThemeProvider>
+  );
+  const change = subscription.mock.calls[0]![1];
+  const remove = jest.spyOn(subscription.mock.results[0]!.value, 'remove');
+  act(() => {
+    toast({ message: '后台到期', duration: 3000 });
+    toast({ message: '回来仍有效', duration: 8000 });
+  });
+
+  act(() => change('background'));
+  jest.setSystemTime(Date.now() + 5000);
+  act(() => change('active'));
+
+  expect(page.queryByText('后台到期')).toBeNull();
+  expect(page.getByText('回来仍有效')).toBeTruthy();
+
+  page.unmount();
+  expect(remove).toHaveBeenCalledTimes(1);
 });

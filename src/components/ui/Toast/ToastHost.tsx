@@ -1,5 +1,5 @@
 import React, { useEffect, useSyncExternalStore } from 'react';
-import { AccessibilityInfo, View } from 'react-native';
+import { AccessibilityInfo, AppState, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { space, useThemedStyles } from '../../../theme';
 import { toastStore } from './toast';
@@ -20,12 +20,26 @@ export function ToastHost({ testID }: ToastHostProps): React.JSX.Element {
   const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') toastStore.discardExpired();
+    });
+    return () => subscription.remove();
+  }, []);
+  useEffect(() => {
     for (const entry of toastStore.present()) {
       AccessibilityInfo.announceForAccessibility(entry.message);
     }
   }, [items]);
+  const earliestExpiry = items.reduce(
+    (earliest, item) => Math.min(earliest, item.expiresAt ?? Infinity),
+    Infinity
+  );
   return (
-    <ToastOverlay active={items.length > 0}>
+    <ToastOverlay
+      active={items.length > 0}
+      earliestExpiry={Number.isFinite(earliestExpiry) ? earliestExpiry : 0}
+    >
       {positions.map((position) => {
         const group = items.filter((item) => item.entry.position === position);
         if (!group.length) return null;
