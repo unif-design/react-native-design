@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.23.0](https://github.com/unif-design/react-native-design/compare/v1.22.2...v1.23.0) (2026-12-09)
+
+
+### Features
+
+* **theme:** 支持宿主指定品牌主色 ([#214](https://github.com/unif-design/react-native-design/issues/214)) ([0e74b26](https://github.com/unif-design/react-native-design/commit/0e74b265cf52513115fa3a9e7c7bb196a0a6d41b))
+
 ## [1.22.2](https://github.com/unif-design/react-native-design/compare/v1.22.1...v1.22.2) (2026-12-08)
 
 

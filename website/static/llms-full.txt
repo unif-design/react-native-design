@@ -1,7 +1,7 @@
 # Unif Design — 全文文档聚合
 
 > 可选全文。普通查询优先通过 llms.txt 定位相关单页。
-<!-- Generated from @unif/react-native-design@1.22.2; edit source documentation. -->
+<!-- Generated from @unif/react-native-design@1.23.0; edit source documentation. -->
 
 ## 目录
 
@@ -7296,6 +7296,8 @@ Unif Design 的颜色是 **role-based(角色化)token**:role 名固定(`primary`
 
 :::info 取色只走 hook,不要顶层 import
 在组件内用 `useColors()` 或 `useTheme().colors` 读取当前主题颜色。组合颜色与阴影的样式使用 `useThemedStyles`。下方色块的 `hex` 供查阅，应用代码优先使用颜色角色。
+
+`ThemeProvider` 接受可选的 `themeColor`，例如 `themeColor="#2468AC"` 会将该子树的 `primary` 设为蓝色。浅色和深色均采用该主色，普通正文仍按当前明暗模式取 `foreground`。省略参数时 `primary` 使用默认品牌橙 `#EB6E00`。
 :::
 
 ## 取色优先级链 {#取色优先级链}
@@ -8173,7 +8175,7 @@ export function App() {
 }
 ```
 
-- `ThemeProvider` —— 读取 `useColorScheme()`,自动跟随系统亮暗。
+- `ThemeProvider` 读取 `useColorScheme()`，自动跟随系统亮暗。宿主可传 `themeColor="#2468AC"` 指定当前子树的品牌主色。省略时，浅色和深色的 `primary` 都使用默认值 `#EB6E00`。
 - `ToastHost` 只在应用根挂一次，位于主题与 `SafeAreaProvider` 内，使用全局原生窗口或 Web portal；业务 Modal 不重复挂载。原生应用需要重新构建以链接本库原生显示层。`ConfirmHost` 仍按实际窗口接入，Modal 中需要确认框时继续挂载 ConfirmHost。
 
 :::tip 完整 Provider 栈

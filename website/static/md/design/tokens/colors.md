@@ -14,6 +14,8 @@ Unif Design 的颜色是 **role-based(角色化)token**:role 名固定(`primary`
 
 :::info 取色只走 hook,不要顶层 import
 在组件内用 `useColors()` 或 `useTheme().colors` 读取当前主题颜色。组合颜色与阴影的样式使用 `useThemedStyles`。下方色块的 `hex` 供查阅，应用代码优先使用颜色角色。
+
+`ThemeProvider` 接受可选的 `themeColor`，例如 `themeColor="#2468AC"` 会将该子树的 `primary` 设为蓝色。浅色和深色均采用该主色，普通正文仍按当前明暗模式取 `foreground`。省略参数时 `primary` 使用默认品牌橙 `#EB6E00`。
 :::
 
 ## 取色优先级链 {#取色优先级链}
