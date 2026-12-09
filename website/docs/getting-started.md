@@ -138,7 +138,7 @@ export function App() {
 }
 ```
 
-- `ThemeProvider` —— 读取 `useColorScheme()`,自动跟随系统亮暗。
+- `ThemeProvider` 读取 `useColorScheme()`，自动跟随系统亮暗。宿主可传 `themeColor="#2468AC"` 指定当前子树的品牌主色。省略时，浅色和深色的 `primary` 都使用默认值 `#EB6E00`。
 - `ToastHost` 只在应用根挂一次，位于主题与 `SafeAreaProvider` 内，使用全局原生窗口或 Web portal；业务 Modal 不重复挂载。原生应用需要重新构建以链接本库原生显示层。`ConfirmHost` 仍按实际窗口接入，Modal 中需要确认框时继续挂载 ConfirmHost。
 
 :::tip 完整 Provider 栈

@@ -18,11 +18,35 @@ import {
   Search,
   Tag,
   ThemeProvider,
+  Tabs,
   darkColors,
   lightColors,
 } from '@unif/react-native-design';
 
 const glassSupport: { isLiquidGlassSupported: boolean } = LiquidGlass;
+
+test.each(['light', 'dark'] as const)(
+  '%s 模式的选中标签跟随宿主主色，移除覆盖恢复默认品牌橙',
+  (scheme) => {
+    const items = [
+      { id: 'a', label: '已选' },
+      { id: 'b', label: '未选' },
+    ];
+    const tabs = <Tabs items={items} value="a" onChange={() => {}} />;
+    const page = render(
+      <ThemeProvider forceScheme={scheme} themeColor="#2468AC">
+        {tabs}
+      </ThemeProvider>
+    );
+    const textColor = (label: string) =>
+      StyleSheet.flatten(page.getByText(label).props.style).color;
+    expect(textColor('已选')).toBe('#2468AC');
+    const inactive = textColor('未选');
+    page.rerender(<ThemeProvider forceScheme={scheme}>{tabs}</ThemeProvider>);
+    expect(textColor('已选')).toBe('#EB6E00');
+    expect(textColor('未选')).toBe(inactive);
+  }
+);
 
 afterEach(() => {
   jest.restoreAllMocks();
